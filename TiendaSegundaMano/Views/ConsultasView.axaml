@@ -1,0 +1,189 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:TiendaSegundaMano.ViewModels"
+             xmlns:models="using:TiendaSegundaMano.Models"
+             xmlns:suki="https://github.com/kikipoulet/SukiUI"
+             xmlns:icons="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d" d:DesignWidth="900" d:DesignHeight="700"
+             x:Class="TiendaSegundaMano.Views.ConsultasView"
+             x:DataType="vm:ConsultasViewModel">
+
+    <Design.DataContext>
+        <vm:ConsultasViewModel />
+    </Design.DataContext>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- Barra de búsqueda y filtros -->
+        <suki:GlassCard Grid.Row="0" Margin="24,24,24,12">
+            <StackPanel Spacing="12" Margin="16">
+                <StackPanel Orientation="Horizontal" Spacing="10">
+                    <icons:MaterialIcon Kind="Magnify" Width="28" Height="28" Foreground="#13C1AC" />
+                    <TextBlock Text="Explorar productos" FontSize="22" FontWeight="Bold"
+                               VerticalAlignment="Center" />
+                </StackPanel>
+
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="16" />
+                        <ColumnDefinition Width="220" />
+                        <ColumnDefinition Width="12" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="8" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <TextBox Grid.Column="0"
+                             Text="{Binding TextoBusqueda}"
+                             PlaceholderText="Buscar por título o descripción..."
+                             VerticalAlignment="Center" />
+
+                    <ComboBox Grid.Column="2"
+                              ItemsSource="{Binding ListaCategorias}"
+                              SelectedItem="{Binding FiltroSeleccionado}"
+                              HorizontalAlignment="Stretch"
+                              VerticalAlignment="Center"
+                              PlaceholderText="Todas las categorías">
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding Nombre}" />
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
+
+                    <Button Grid.Column="4"
+                            Command="{Binding BuscarCommand}"
+                            Classes="Accent"
+                            VerticalAlignment="Center"
+                            Padding="20,8">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <icons:MaterialIcon Kind="Magnify" Width="16" Height="16" />
+                            <TextBlock Text="Buscar" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+
+                    <Button Grid.Column="6"
+                            Command="{Binding LimpiarFiltrosCommand}"
+                            VerticalAlignment="Center"
+                            Padding="20,8">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <icons:MaterialIcon Kind="FilterRemove" Width="16" Height="16" />
+                            <TextBlock Text="Limpiar" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+                </Grid>
+            </StackPanel>
+        </suki:GlassCard>
+
+        <!-- Lista de productos -->
+        <ScrollViewer Grid.Row="1" Margin="24,0,24,12">
+            <ListBox ItemsSource="{Binding ListaProductos}"
+                     SelectedItem="{Binding ProductoSeleccionado}"
+                     Background="Transparent"
+                     BorderThickness="0">
+                <ListBox.ItemTemplate>
+                    <DataTemplate x:DataType="models:Producto">
+                        <suki:GlassCard Margin="0,4">
+                            <Grid Margin="16">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="140" />
+                                </Grid.ColumnDefinitions>
+
+                                <!-- Datos principales -->
+                                <StackPanel Grid.Column="0" Spacing="6">
+                                    <TextBlock Text="{Binding Titulo}"
+                                               FontSize="16" FontWeight="SemiBold"
+                                               TextWrapping="Wrap" />
+                                    <TextBlock Text="{Binding Descripcion}"
+                                               FontSize="13" Opacity="0.75"
+                                               TextWrapping="Wrap"
+                                               MaxLines="2"
+                                               TextTrimming="CharacterEllipsis" />
+                                    <StackPanel Orientation="Horizontal" Spacing="16">
+                                        <StackPanel Orientation="Horizontal" Spacing="4">
+                                            <icons:MaterialIcon Kind="Tag" Width="14" Height="14" Opacity="0.6" />
+                                            <TextBlock Text="{Binding Categoria}"
+                                                       FontSize="12" Opacity="0.6" />
+                                        </StackPanel>
+                                        <StackPanel Orientation="Horizontal" Spacing="4">
+                                            <icons:MaterialIcon Kind="CheckDecagram" Width="14" Height="14" Opacity="0.6" />
+                                            <TextBlock Text="{Binding EstadoProducto}"
+                                                       FontSize="12" Opacity="0.6" />
+                                        </StackPanel>
+                                        <StackPanel Orientation="Horizontal" Spacing="4"
+                                                    IsVisible="{Binding AdmiteEnvio}">
+                                            <icons:MaterialIcon Kind="Truck" Width="14" Height="14" Foreground="#13C1AC" />
+                                            <TextBlock Text="Envío disponible"
+                                                       FontSize="12" Foreground="#13C1AC" />
+                                        </StackPanel>
+                                    </StackPanel>
+                                </StackPanel>
+
+                                <!-- Precio -->
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center"
+                                            HorizontalAlignment="Right" Spacing="4">
+                                    <TextBlock FontSize="22" FontWeight="Bold" Foreground="#13C1AC"
+                                               HorizontalAlignment="Right">
+                                        <TextBlock.Text>
+                                            <MultiBinding StringFormat="{}{0:F2} €">
+                                                <Binding Path="Precio" />
+                                            </MultiBinding>
+                                        </TextBlock.Text>
+                                    </TextBlock>
+                                    <TextBlock Text="{Binding FechaPublicacion, StringFormat=\{0:dd/MM/yyyy\}}"
+                                               FontSize="11" Opacity="0.55"
+                                               HorizontalAlignment="Right" />
+                                </StackPanel>
+                            </Grid>
+                        </suki:GlassCard>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+                <ListBox.ItemContainerTheme>
+                    <ControlTheme TargetType="ListBoxItem">
+                        <Setter Property="Padding" Value="0" />
+                        <Setter Property="Background" Value="Transparent" />
+                        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                    </ControlTheme>
+                </ListBox.ItemContainerTheme>
+            </ListBox>
+        </ScrollViewer>
+
+        <!-- Barra de acciones (R2 / R5: botones habilitados solo si hay selección) -->
+        <suki:GlassCard Grid.Row="2" Margin="24,0,24,24">
+            <StackPanel Orientation="Horizontal" Spacing="12" Margin="16"
+                        HorizontalAlignment="Right">
+                <TextBlock VerticalAlignment="Center" Opacity="0.6" FontSize="13"
+                           IsVisible="{Binding !HaySeleccion}"
+                           Text="Selecciona un producto para habilitar las acciones" />
+                <Button Command="{Binding ModificarProductoCommand}"
+                        IsEnabled="{Binding HaySeleccion}"
+                        Classes="Accent"
+                        Padding="20,8">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <icons:MaterialIcon Kind="Pencil" Width="16" Height="16" />
+                        <TextBlock Text="Modificar" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+                <Button Command="{Binding EliminarProductoCommand}"
+                        IsEnabled="{Binding HaySeleccion}"
+                        Padding="20,8">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <icons:MaterialIcon Kind="Delete" Width="16" Height="16" />
+                        <TextBlock Text="Eliminar" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+            </StackPanel>
+        </suki:GlassCard>
+
+    </Grid>
+
+</UserControl>

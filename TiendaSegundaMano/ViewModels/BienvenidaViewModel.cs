@@ -6,7 +6,14 @@ namespace TiendaSegundaMano.ViewModels;
 
 public partial class BienvenidaViewModel : ViewModelBase
 {
-    private readonly NavigationService _navigationService;
+    private readonly NavigationService? _navigationService;
+
+ 
+    public BienvenidaViewModel()
+    {
+        Titulo = "Inicio";
+        Icono = MaterialIconKind.Home;
+    }
 
     public BienvenidaViewModel(NavigationService navigationService)
     {
@@ -18,12 +25,14 @@ public partial class BienvenidaViewModel : ViewModelBase
     [RelayCommand]
     private void IrAPublicar()
     {
-        _navigationService.VistaActual = _navigationService.VistaAltas;
+        if (_navigationService != null)
+            _navigationService.VistaActual = _navigationService.VistaAltas;
     }
 
     [RelayCommand]
     private void IrAExplorar()
     {
-        _navigationService.VistaActual = _navigationService.VistaConsultas;
+        if (_navigationService != null)
+            _navigationService.VistaActual = _navigationService.VistaConsultas;
     }
 }

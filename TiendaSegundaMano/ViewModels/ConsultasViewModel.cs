@@ -8,51 +8,51 @@ namespace TiendaSegundaMano.ViewModels;
 
 public partial class ConsultasViewModel : ViewModelBase
 {
+    //Búsqueda y filtros
     [ObservableProperty] private string _textoBusqueda = string.Empty;
-    [ObservableProperty] private AvaloniaList<Categoria> _listaCategorias = new();
-    [ObservableProperty] private Categoria? _categoriaSeleccionada;
 
+    [ObservableProperty] private AvaloniaList<Categoria> _listaCategorias = new();
+    [ObservableProperty] private Categoria? _filtroSeleccionado;
+
+    //Resultados
     [ObservableProperty] private AvaloniaList<Producto> _listaProductos = new();
     [ObservableProperty] private Producto? _productoSeleccionado;
+    [ObservableProperty] private bool _haySeleccion;
 
+  
     public ConsultasViewModel()
     {
         Titulo = "Explorar";
         Icono = MaterialIconKind.Magnify;
     }
 
+    partial void OnProductoSeleccionadoChanged(Producto? value)
+    {
+        HaySeleccion = value != null;
+    }
+
     [RelayCommand]
     public void Buscar()
     {
-        
+       
     }
 
     [RelayCommand]
     public void LimpiarFiltros()
     {
         TextoBusqueda = string.Empty;
-        CategoriaSeleccionada = null;
+        FiltroSeleccionado = null;
     }
 
     [RelayCommand]
-    public void EditarProducto()
+    public void ModificarProducto()
     {
-        if (ProductoSeleccionado == null)
-        {
-            return;
-        }
-
- 
+       
     }
 
     [RelayCommand]
     public void EliminarProducto()
     {
-        if (ProductoSeleccionado == null)
-        {
-            return;
-        }
-
        
     }
 }
