@@ -25,4 +25,13 @@ public partial class NavigationService : ObservableObject
 
         VistaActual = VistaBienvenida;
     }
+
+    partial void OnVistaActualChanged(ViewModelBase value)
+    {
+        
+        if (ReferenceEquals(value, VistaConsultas))
+        {
+            _ = VistaConsultas.RecargarDatosAsync();
+        }
+    }
 }

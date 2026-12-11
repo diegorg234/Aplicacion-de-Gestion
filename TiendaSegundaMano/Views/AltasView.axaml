@@ -1,6 +1,7 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:TiendaSegundaMano.ViewModels"
+             xmlns:models="using:TiendaSegundaMano.Models"
              xmlns:suki="https://github.com/kikipoulet/SukiUI"
              xmlns:icons="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
@@ -38,7 +39,7 @@
 
                     <!-- Descripción -->
                     <StackPanel Spacing="6">
-                        <TextBlock Text="Descripción" FontSize="13" Opacity="0.8" />
+                        <TextBlock Text="Descripción *" FontSize="13" Opacity="0.8" />
                         <TextBox Text="{Binding Descripcion}"
                                  PlaceholderText="Describe el artículo: dimensiones, estado, uso..."
                                  AcceptsReturn="True"
@@ -77,32 +78,113 @@
                             <ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
 
-                        <StackPanel Grid.Column="0" Spacing="6">
+                        <!-- Categoría + alta inline (R3 / R4) -->
+                        <StackPanel Grid.Column="0" Spacing="8">
                             <TextBlock Text="Categoría *" FontSize="13" Opacity="0.8" />
-                            <ComboBox ItemsSource="{Binding Categorias}"
-                                      SelectedItem="{Binding CategoriaSeleccionada}"
-                                      HorizontalAlignment="Stretch"
-                                      PlaceholderText="Selecciona una categoría">
-                                <ComboBox.ItemTemplate>
-                                    <DataTemplate>
-                                        <TextBlock Text="{Binding Nombre}" />
-                                    </DataTemplate>
-                                </ComboBox.ItemTemplate>
-                            </ComboBox>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="8" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <ComboBox Grid.Column="0"
+                                          ItemsSource="{Binding Categorias}"
+                                          SelectedItem="{Binding CategoriaSeleccionada}"
+                                          HorizontalAlignment="Stretch"
+                                          PlaceholderText="Selecciona una categoría">
+                                    <ComboBox.ItemTemplate>
+                                        <DataTemplate x:DataType="models:Categoria">
+                                            <TextBlock Text="{Binding Nombre}" />
+                                        </DataTemplate>
+                                    </ComboBox.ItemTemplate>
+                                </ComboBox>
+                                <Button Grid.Column="2"
+                                        Command="{Binding AlternarNuevaCategoriaCommand}"
+                                        Padding="10,6"
+                                        ToolTip.Tip="Añadir nueva categoría">
+                                    <icons:MaterialIcon Kind="Plus" Width="16" Height="16" />
+                                </Button>
+                            </Grid>
+
+                            <Border IsVisible="{Binding MostrarNuevaCategoria}"
+                                    Padding="12"
+                                    CornerRadius="8"
+                                    BorderThickness="1"
+                                    BorderBrush="#3313C1AC"
+                                    Background="#1013C1AC">
+                                <StackPanel Spacing="8">
+                                    <TextBlock Text="Nueva categoría" FontSize="13" FontWeight="SemiBold" />
+                                    <TextBox Text="{Binding NuevaCategoriaNombre}"
+                                             PlaceholderText="Nombre de la categoría *"
+                                             MaxLength="100" />
+                                    <TextBox Text="{Binding NuevaCategoriaDescripcion}"
+                                             PlaceholderText="Descripción (opcional)"
+                                             MaxLength="250" />
+                                    <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+                                        <Button Command="{Binding AlternarNuevaCategoriaCommand}"
+                                                Content="Cancelar"
+                                                Padding="12,6" />
+                                        <Button Command="{Binding GuardarNuevaCategoriaCommand}"
+                                                IsEnabled="{Binding !EstaCargando}"
+                                                Classes="Accent"
+                                                Content="Crear"
+                                                Padding="12,6" />
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
                         </StackPanel>
 
-                        <StackPanel Grid.Column="2" Spacing="6">
+                        <!-- Estado + alta inline (R3 / R4) -->
+                        <StackPanel Grid.Column="2" Spacing="8">
                             <TextBlock Text="Estado del producto *" FontSize="13" Opacity="0.8" />
-                            <ComboBox ItemsSource="{Binding EstadosProducto}"
-                                      SelectedItem="{Binding EstadoSeleccionado}"
-                                      HorizontalAlignment="Stretch"
-                                      PlaceholderText="Selecciona el estado">
-                                <ComboBox.ItemTemplate>
-                                    <DataTemplate>
-                                        <TextBlock Text="{Binding Nombre}" />
-                                    </DataTemplate>
-                                </ComboBox.ItemTemplate>
-                            </ComboBox>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="8" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <ComboBox Grid.Column="0"
+                                          ItemsSource="{Binding EstadosProducto}"
+                                          SelectedItem="{Binding EstadoSeleccionado}"
+                                          HorizontalAlignment="Stretch"
+                                          PlaceholderText="Selecciona el estado">
+                                    <ComboBox.ItemTemplate>
+                                        <DataTemplate x:DataType="models:EstadoProducto">
+                                            <TextBlock Text="{Binding Nombre}" />
+                                        </DataTemplate>
+                                    </ComboBox.ItemTemplate>
+                                </ComboBox>
+                                <Button Grid.Column="2"
+                                        Command="{Binding AlternarNuevoEstadoCommand}"
+                                        Padding="10,6"
+                                        ToolTip.Tip="Añadir nuevo estado">
+                                    <icons:MaterialIcon Kind="Plus" Width="16" Height="16" />
+                                </Button>
+                            </Grid>
+
+                            <Border IsVisible="{Binding MostrarNuevoEstado}"
+                                    Padding="12"
+                                    CornerRadius="8"
+                                    BorderThickness="1"
+                                    BorderBrush="#3313C1AC"
+                                    Background="#1013C1AC">
+                                <StackPanel Spacing="8">
+                                    <TextBlock Text="Nuevo estado" FontSize="13" FontWeight="SemiBold" />
+                                    <TextBox Text="{Binding NuevoEstadoNombre}"
+                                             PlaceholderText="Nombre del estado *"
+                                             MaxLength="100" />
+                                    <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+                                        <Button Command="{Binding AlternarNuevoEstadoCommand}"
+                                                Content="Cancelar"
+                                                Padding="12,6" />
+                                        <Button Command="{Binding GuardarNuevoEstadoCommand}"
+                                                IsEnabled="{Binding !EstaCargando}"
+                                                Classes="Accent"
+                                                Content="Crear"
+                                                Padding="12,6" />
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
                         </StackPanel>
                     </Grid>
 
@@ -193,16 +275,33 @@
                 </StackPanel>
             </suki:GlassCard>
 
-            <!-- Botón guardar -->
-            <Button Command="{Binding GuardarProductoCommand}"
-                    Classes="Accent"
-                    HorizontalAlignment="Right"
-                    Padding="28,12">
-                <StackPanel Orientation="Horizontal" Spacing="8">
-                    <icons:MaterialIcon Kind="ContentSave" Width="18" Height="18" />
-                    <TextBlock Text="Guardar producto" VerticalAlignment="Center" />
+            <!-- Mensaje de éxito -->
+            <suki:GlassCard IsVisible="{Binding HayExito}">
+                <StackPanel Orientation="Horizontal" Spacing="10" Margin="16">
+                    <icons:MaterialIcon Kind="CheckCircle" Width="22" Height="22" Foreground="#13C1AC" />
+                    <TextBlock Text="{Binding MensajeExito}"
+                               Foreground="#13C1AC"
+                               VerticalAlignment="Center"
+                               TextWrapping="Wrap" />
                 </StackPanel>
-            </Button>
+            </suki:GlassCard>
+
+            <!-- Indicador de carga y botón guardar -->
+            <StackPanel Spacing="10">
+                <ProgressBar IsIndeterminate="True"
+                             IsVisible="{Binding EstaCargando}" />
+
+                <Button Command="{Binding GuardarProductoCommand}"
+                        IsEnabled="{Binding !EstaCargando}"
+                        Classes="Accent"
+                        HorizontalAlignment="Right"
+                        Padding="28,12">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <icons:MaterialIcon Kind="ContentSave" Width="18" Height="18" />
+                        <TextBlock Text="Guardar producto" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+            </StackPanel>
 
         </StackPanel>
     </ScrollViewer>
