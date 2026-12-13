@@ -1,16 +1,18 @@
 using System.Net.Http;
+using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Threading.Tasks;
 using Avalonia.Collections;
+using Avalonia.Platform.Storage;
 using TiendaSegundaMano.Models;
 
 namespace TiendaSegundaMano.Services;
 
 public class N8NService
 {
-    private string url = "http://192.168.29.12:11085/webhook";
+    private string url = "http://192.168.29.12:11077/webhook";
 
     private JsonSerializerOptions opciones = new()
     {
@@ -71,6 +73,21 @@ public class N8NService
     {
         using HttpClient cliente = new();
         var respuesta = await cliente.DeleteAsync(url + "/productos?id=" + id);
+        respuesta.EnsureSuccessStatusCode();
+    }
+    
+    public async Task SubirImagenProducto(int idProducto, IStorageFile archivo)
+    {
+        using HttpClient cliente = new();
+        using var formData = new MultipartFormDataContent();
+
+        await using var stream = await archivo.OpenReadAsync();
+        var fileContent = new StreamContent(stream);
+        fileContent.Headers.ContentType = new MediaTypeHeaderValue("application/octet-stream");
+
+        formData.Add(fileContent, "imagen", archivo.Name);
+
+        var respuesta = await cliente.PostAsync($"{url}/imagenes?idproducto={idProducto}", formData);
         respuesta.EnsureSuccessStatusCode();
     }
 }

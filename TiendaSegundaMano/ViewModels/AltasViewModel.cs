@@ -1,11 +1,14 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Avalonia.Collections;
 using Avalonia.Controls;
 using Avalonia.Media.Imaging;
+using Avalonia.Platform.Storage;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using ControlAlmacen.Services;
 using Material.Icons;
 using TiendaSegundaMano.Models;
 using TiendaSegundaMano.Services;
@@ -14,7 +17,9 @@ namespace TiendaSegundaMano.ViewModels;
 
 public partial class AltasViewModel : ViewModelBase
 {
+    private FilePickerService _filePickerService = new();
     private N8NService _n8nService = new();
+    private readonly List<IStorageFile> _archivosSeleccionados = new();
 
     [ObservableProperty] private string _tituloProducto = string.Empty;
     [ObservableProperty] private string _descripcion = string.Empty;
@@ -37,6 +42,9 @@ public partial class AltasViewModel : ViewModelBase
 
     [ObservableProperty] private AvaloniaList<Bitmap> _imagenesSeleccionadas = new();
     [ObservableProperty] private bool _mostrarImagenes;
+    
+    [ObservableProperty] private bool _mostrarImagen;
+    [ObservableProperty] private Bitmap? _imagen;
 
     [ObservableProperty] private bool _estaCargando;
     [ObservableProperty] private string _mensajeError = string.Empty;
@@ -82,14 +90,35 @@ public partial class AltasViewModel : ViewModelBase
     }
 
     [RelayCommand]
-    public void SeleccionarImagenes()
+    public async Task SeleccionarImagenes()
     {
+        var archivos = await _filePickerService.SeleccionaImagenes();
+        if (archivos == null || archivos.Count == 0)
+        {
+            return;
+        }
+
+        foreach (var archivo in archivos)
+        {
+            _archivosSeleccionados.Add(archivo);
+
+            await using var stream = await archivo.OpenReadAsync();
+            ImagenesSeleccionadas.Add(new Bitmap(stream));
+        }
+
+        MostrarImagenes = ImagenesSeleccionadas.Count > 0;
     }
 
     [RelayCommand]
     public void QuitarImagen(Bitmap imagen)
     {
-        ImagenesSeleccionadas.Remove(imagen);
+        int indice = ImagenesSeleccionadas.IndexOf(imagen);
+        if (indice >= 0)
+        {
+            ImagenesSeleccionadas.RemoveAt(indice);
+            _archivosSeleccionados.RemoveAt(indice);
+        }
+
         MostrarImagenes = ImagenesSeleccionadas.Count > 0;
     }
 
@@ -253,7 +282,15 @@ public partial class AltasViewModel : ViewModelBase
                 EstadoProductoId = EstadoSeleccionado.Id
             };
 
-            await _n8nService.CrearProducto(producto);
+            var productoCreado = await _n8nService.CrearProducto(producto);
+
+            if (productoCreado != null && _archivosSeleccionados.Count > 0)
+            {
+                foreach (var archivo in _archivosSeleccionados)
+                {
+                    await _n8nService.SubirImagenProducto(productoCreado.Id, archivo);
+                }
+            }
 
             LimpiarFormulario();
             MostrarExito("Producto publicado correctamente.");
@@ -279,6 +316,7 @@ public partial class AltasViewModel : ViewModelBase
         CategoriaSeleccionada = null;
         EstadoSeleccionado = null;
         ImagenesSeleccionadas.Clear();
+        _archivosSeleccionados.Clear();
         MostrarImagenes = false;
     }
 

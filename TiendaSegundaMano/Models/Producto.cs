@@ -26,7 +26,7 @@ public class Producto
     public bool AdmiteEnvio { get; set; }
 
     [JsonPropertyName("coste_envio")]
-    public decimal CosteEnvio { get; set; }
+    public decimal? CosteEnvio { get; set; }
 
     [JsonPropertyName("categoria_id")]
     public int CategoriaId { get; set; }

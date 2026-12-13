@@ -104,10 +104,11 @@ public partial class ConsultasViewModel : ViewModelBase
             ListaCategorias = categoriasFiltro;
             FiltroSeleccionado = ListaCategorias[0];
         }
-        catch (Exception)
+        catch (Exception ex)
         {
             MensajeError = "No se pudieron cargar los productos.";
             HayError = true;
+            Console.Error.WriteLine("Error: {0}", ex.ToString());
         }
 
         EstaCargando = false;
@@ -179,7 +180,7 @@ public partial class ConsultasViewModel : ViewModelBase
         EditDescripcion = ProductoSeleccionado.Descripcion;
         EditPrecio = ProductoSeleccionado.Precio;
         EditAdmiteEnvio = ProductoSeleccionado.AdmiteEnvio;
-        EditCosteEnvio = ProductoSeleccionado.CosteEnvio;
+        EditCosteEnvio = (decimal)ProductoSeleccionado.CosteEnvio;
 
         if (ProductoSeleccionado.FechaPublicacion.Year > 1900)
         {
