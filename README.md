@@ -37,3 +37,15 @@ El sistema consiste en el acceso a datos mediante flujos automatizados en **n8n*
 ---
 
 ## Imagenes
+
+### Pantalla de inicio
+![](CapturasDePantalla/inicio.png)
+
+### Dar de alta un producto
+![](CapturasDePantalla/crearProducto.png)
+
+### Explorar productos
+![](CapturasDePantalla/explorarProductos.png)
+
+### Modificar un producto
+![](CapturasDePantalla/modificarProducto.png)
