@@ -1,8 +1,10 @@
 using System;
 using System.Threading.Tasks;
 using Avalonia.Collections;
+using Avalonia.Media.Imaging;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using ControlAlmacen.Services;
 using Material.Icons;
 using TiendaSegundaMano.Models;
 using TiendaSegundaMano.Services;
@@ -49,16 +51,23 @@ public partial class ConsultasViewModel : ViewModelBase
     [ObservableProperty] private bool _mostrarModalEliminar;
     [ObservableProperty] private string _mensajeConfirmacionEliminar = "";
 
+    private readonly FilePickerService _filePickerService = new();
+
+    // Galería de imágenes del producto seleccionado
+    [ObservableProperty] private AvaloniaList<ImagenProducto> _imagenesProducto = new();
+    [ObservableProperty] private bool _cargandoImagenes;
+    [ObservableProperty] private bool _tieneImagenesProducto;
+    [ObservableProperty] private bool _sinImagenesProducto = true;
+
+    // Modal de imagen ampliada
+    [ObservableProperty] private ImagenProducto? _imagenAmpliada;
+    [ObservableProperty] private bool _mostrarImagenAmpliada;
+    
     public ConsultasViewModel()
     {
         Titulo = "Explorar";
         Icono = MaterialIconKind.Magnify;
         RecargarDatosAsync();
-    }
-
-    partial void OnProductoSeleccionadoChanged(Producto? value)
-    {
-        HaySeleccion = value != null;
     }
 
     partial void OnFiltroSeleccionadoChanged(Categoria? value)
@@ -347,5 +356,121 @@ public partial class ConsultasViewModel : ViewModelBase
             }
         }
         return "Sin estado";
+    }
+
+    partial void OnProductoSeleccionadoChanged(Producto? value)
+    {
+        HaySeleccion = value != null;
+        _ = CargarImagenesProducto(value);
+    }
+
+    private async Task CargarImagenesProducto(Producto? producto)
+    {
+        ImagenesProducto.Clear();
+        TieneImagenesProducto = false;
+        SinImagenesProducto = true;
+
+        if (producto == null) return;
+
+        CargandoImagenes = true;
+        try
+        {
+            var nombres = await _n8nService.ObtenerListaImagenes(producto.Id);
+
+            foreach (var nombre in nombres)
+            {
+                try
+                {
+                    var bmp = await _n8nService.DescargarImagenProducto(producto.Id, nombre);
+                    if (bmp != null)
+                    {
+                        ImagenesProducto.Add(new ImagenProducto
+                        {
+                            NombreArchivo = nombre,
+                            Imagen = bmp
+                        });
+                    }
+                }
+                catch (Exception ex)
+                {
+                    Console.Error.WriteLine($"Error cargando imagen '{nombre}': {ex}");
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            Console.Error.WriteLine("Error listando imágenes: " + ex);
+        }
+        finally
+        {
+            CargandoImagenes = false;
+            TieneImagenesProducto = ImagenesProducto.Count > 0;
+            SinImagenesProducto = ImagenesProducto.Count == 0;
+        }
+    }
+
+    [RelayCommand]
+    public void AmpliarImagen(ImagenProducto item)
+    {
+        ImagenAmpliada = item;
+        MostrarImagenAmpliada = true;
+    }
+
+    [RelayCommand]
+    public void CerrarImagenAmpliada()
+    {
+        MostrarImagenAmpliada = false;
+        ImagenAmpliada = null;
+    }
+
+    [RelayCommand]
+    public async Task AnadirImagenesEdicion()
+    {
+        if (ProductoSeleccionado == null) return;
+
+        var archivos = await _filePickerService.SeleccionaImagenes();
+        if (archivos == null || archivos.Count == 0) return;
+
+        CargandoImagenes = true;
+        EditHayError = false;
+        try
+        {
+            foreach (var archivo in archivos)
+            {
+                await _n8nService.SubirImagenProducto(ProductoSeleccionado.Id, archivo);
+            }
+            await CargarImagenesProducto(ProductoSeleccionado);
+        }
+        catch
+        {
+            EditMensajeError = "Error al subir las nuevas imágenes.";
+            EditHayError = true;
+            CargandoImagenes = false;
+        }
+    }
+
+    [RelayCommand]
+    public async Task EliminarImagenEdicion(ImagenProducto producto)
+    {
+        if (ProductoSeleccionado == null || producto == null) return;
+
+        CargandoImagenes = true;
+        EditHayError = false;
+        try
+        {
+            await _n8nService.EliminarImagenProducto(ProductoSeleccionado.Id, producto.NombreArchivo);
+            ImagenesProducto.Remove(producto);
+            TieneImagenesProducto = ImagenesProducto.Count > 0;
+            SinImagenesProducto = ImagenesProducto.Count == 0;
+        }
+        catch
+        {
+            EditMensajeError = "Error al eliminar la imagen.";
+            EditHayError = true;
+        }
+        finally
+        {
+            CargandoImagenes = false;
+        }
     }
 }

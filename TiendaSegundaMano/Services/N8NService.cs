@@ -1,3 +1,6 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
 using System.Net.Http;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
@@ -5,6 +8,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Threading.Tasks;
 using Avalonia.Collections;
+using Avalonia.Media.Imaging;
 using Avalonia.Platform.Storage;
 using TiendaSegundaMano.Models;
 
@@ -72,8 +76,9 @@ public class N8NService
     public async Task EliminarProducto(int id)
     {
         using HttpClient cliente = new();
-        var respuesta = await cliente.DeleteAsync(url + "/productos?id=" + id);
-        respuesta.EnsureSuccessStatusCode();
+        var eliminarProducto = await cliente.DeleteAsync(url + "/productos?id=" + id);
+        eliminarProducto.EnsureSuccessStatusCode();
+        await cliente.DeleteAsync(url + "/producto?idproducto=" + id);
     }
     
     public async Task SubirImagenProducto(int idProducto, IStorageFile archivo)
@@ -88,6 +93,35 @@ public class N8NService
         formData.Add(fileContent, "imagen", archivo.Name);
 
         var respuesta = await cliente.PostAsync($"{url}/imagenes?idproducto={idProducto}", formData);
+        respuesta.EnsureSuccessStatusCode();
+    }
+    
+    public async Task<List<string>> ObtenerListaImagenes(int idProducto)
+    {
+        using HttpClient cliente = new();
+        try
+        {
+            return await cliente.GetFromJsonAsync<List<string>>($"{url}/lista?idproducto={idProducto}", opciones) ?? new();
+        }
+        catch
+        {
+            return new List<string>();
+        }
+    }
+
+    public async Task<Bitmap?> DescargarImagenProducto(int idProducto, string nombreArchivo)
+    {
+        using HttpClient cliente = new();
+        var bytes = await cliente.GetByteArrayAsync($"{url}/imagenes?idproducto={idProducto}&nombre={Uri.EscapeDataString(nombreArchivo)}");
+    
+        using var ms = new MemoryStream(bytes);
+        return new Bitmap(ms);
+    }
+    
+    public async Task EliminarImagenProducto(int idProducto, string nombreArchivo)
+    {
+        using HttpClient cliente = new();
+        var respuesta = await cliente.DeleteAsync($"{url}/imagenes?idproducto={idProducto}&nombre={Uri.EscapeDataString(nombreArchivo)}");
         respuesta.EnsureSuccessStatusCode();
     }
 }
