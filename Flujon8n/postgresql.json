@@ -1,0 +1,614 @@
+{
+  "name": "ReMarket",
+  "nodes": [
+    {
+      "parameters": {
+        "path": "categorias",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "c3d4c96b-87e1-4203-9cac-fde6bbd77915",
+      "name": "Webhook",
+      "webhookId": "cc60e554-b898-4f91-9cf0-c26344f4fed4"
+    },
+    {
+      "parameters": {
+        "respondWith": "allIncomingItems",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        448,
+        0
+      ],
+      "id": "f0a0da70-5225-4524-aa62-562cfce42cf0",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "path": "estados",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        16,
+        272
+      ],
+      "id": "f229139b-c7dd-4ad0-80f8-e4b42150ec57",
+      "name": "Webhook1",
+      "webhookId": "cc60e554-b898-4f91-9cf0-c26344f4fed4"
+    },
+    {
+      "parameters": {
+        "respondWith": "allIncomingItems",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        464,
+        272
+      ],
+      "id": "6addd63f-2650-405b-8c9b-1c0e4f8043fd",
+      "name": "Respond to Webhook1"
+    },
+    {
+      "parameters": {
+        "path": "productos",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        16,
+        560
+      ],
+      "id": "e7b347aa-7985-42ee-9c9e-99d5772c27ae",
+      "name": "Webhook2",
+      "webhookId": "cc60e554-b898-4f91-9cf0-c26344f4fed4"
+    },
+    {
+      "parameters": {
+        "respondWith": "allIncomingItems",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        464,
+        560
+      ],
+      "id": "b0e70bd5-4980-4a10-827a-aaa0c1a2221e",
+      "name": "Respond to Webhook2"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT id, nombre, descripcion FROM categorias ORDER BY nombre;",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.7,
+      "position": [
+        224,
+        0
+      ],
+      "id": "89d4debc-f20b-46f7-a64d-acb1f8e8ef46",
+      "name": "SQL - Listar Categorias",
+      "credentials": {
+        "postgres": {
+          "id": "RB9k1m5FvWxmc8nU",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT id, nombre FROM estados_producto ORDER BY id;",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.7,
+      "position": [
+        240,
+        272
+      ],
+      "id": "7d6c73b3-55d1-499e-b033-da9214e5b03d",
+      "name": "SQL - Listar Estados",
+      "credentials": {
+        "postgres": {
+          "id": "RB9k1m5FvWxmc8nU",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT * FROM productos ORDER BY fecha_publicacion DESC;",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.7,
+      "position": [
+        240,
+        560
+      ],
+      "id": "b12a3d7e-0217-4245-86b4-e129418d7b1d",
+      "name": "SQL - Listar Productos",
+      "credentials": {
+        "postgres": {
+          "id": "RB9k1m5FvWxmc8nU",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "productos",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        16,
+        816
+      ],
+      "id": "8c816caf-76b9-4075-85ce-2f6780d4d7e6",
+      "name": "Webhook3",
+      "webhookId": "cc60e554-b898-4f91-9cf0-c26344f4fed4"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        464,
+        816
+      ],
+      "id": "9d5f22fe-642e-49e7-93c2-d88769fc1e2a",
+      "name": "Respond to Webhook3"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "INSERT INTO productos (titulo, descripcion, precio, admite_envio, coste_envio, categoria_id, estado_producto_id)\nVALUES ($1, $2, $3, $4, $5, $6, $7)\nRETURNING *;",
+        "options": {
+          "queryReplacement": "=={{ [$json.body.titulo, $json.body.descripcion, $json.body.precio, $json.body.admite_envio, $json.body.coste_envio, $json.body.categoria_id, $json.body.estado_producto_id] }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.7,
+      "position": [
+        240,
+        816
+      ],
+      "id": "61a13ccc-de97-484c-8a1b-2e20644db43d",
+      "name": "SQL - Crear Producto",
+      "credentials": {
+        "postgres": {
+          "id": "RB9k1m5FvWxmc8nU",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "httpMethod": "PUT",
+        "path": "productos",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        16,
+        1040
+      ],
+      "id": "0aa63071-630e-480c-af26-b8843b1d01bb",
+      "name": "Webhook4",
+      "webhookId": "cc60e554-b898-4f91-9cf0-c26344f4fed4"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        464,
+        1040
+      ],
+      "id": "703a7239-4884-4426-ba77-8a3c8f18bd5a",
+      "name": "Respond to Webhook4"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "UPDATE productos\nSET titulo = $1, descripcion = $2, precio = $3, admite_envio = $4, coste_envio = $5, categoria_id = $6, estado_producto_id = $7\nWHERE id = $8\nRETURNING *;",
+        "options": {
+          "queryReplacement": "=={{ [$json.body.titulo, $json.body.descripcion, $json.body.precio, $json.body.admite_envio, $json.body.coste_envio, $json.body.categoria_id, $json.body.estado_producto_id, $json.body.id] }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.7,
+      "position": [
+        240,
+        1040
+      ],
+      "id": "66c755f4-9084-435e-918c-abfeb7f04e7f",
+      "name": "SQL - Modificar Producto",
+      "credentials": {
+        "postgres": {
+          "id": "RB9k1m5FvWxmc8nU",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "httpMethod": "DELETE",
+        "path": "productos",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        16,
+        1264
+      ],
+      "id": "796ebbcf-a1d9-442e-a0c3-27a9b1621717",
+      "name": "Webhook5",
+      "webhookId": "cc60e554-b898-4f91-9cf0-c26344f4fed4"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        464,
+        1264
+      ],
+      "id": "0a06b58f-a63e-4136-a8dd-8e549a21dc80",
+      "name": "Respond to Webhook5"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "DELETE FROM productos WHERE id = $1 RETURNING id;",
+        "options": {
+          "queryReplacement": "=={{ [$json.query.id] }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.7,
+      "position": [
+        240,
+        1264
+      ],
+      "id": "146f2cfe-9067-4768-ac22-234d8417b425",
+      "name": "SQL - Eliminar Producto",
+      "credentials": {
+        "postgres": {
+          "id": "RB9k1m5FvWxmc8nU",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "categorias",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        16,
+        1456
+      ],
+      "id": "fcf91efe-16f0-4ec3-ab76-86573078b351",
+      "name": "Webhook6",
+      "webhookId": "cc60e554-b898-4f91-9cf0-c26344f4fed4"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        464,
+        1456
+      ],
+      "id": "5b904b09-d9c9-4e00-a28c-90366a64af12",
+      "name": "Respond to Webhook6"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "INSERT INTO categorias (nombre, descripcion) VALUES ($1, $2) RETURNING *;",
+        "options": {
+          "queryReplacement": "=={{ [$json.body.nombre, $json.body.descripcion] }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.7,
+      "position": [
+        240,
+        1456
+      ],
+      "id": "af3d2b0b-9a8a-4775-a64e-92d14f224d4a",
+      "name": "SQL - Crear Categoria",
+      "credentials": {
+        "postgres": {
+          "id": "RB9k1m5FvWxmc8nU",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "estados",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        1648
+      ],
+      "id": "331ca641-7992-4ce9-9831-d1edfcc99c12",
+      "name": "Webhook7",
+      "webhookId": "cc60e554-b898-4f91-9cf0-c26344f4fed4"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        448,
+        1648
+      ],
+      "id": "ccda59d4-a182-4c62-8a04-7742771eb8bb",
+      "name": "Respond to Webhook7"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "INSERT INTO estados_producto (nombre) VALUES ($1) RETURNING *;",
+        "options": {
+          "queryReplacement": "=={{ [$json.body.nombre] }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.7,
+      "position": [
+        224,
+        1648
+      ],
+      "id": "ee42fc88-c632-4aed-84b6-771c72d6bd37",
+      "name": "SQL - Crear Estados",
+      "credentials": {
+        "postgres": {
+          "id": "RB9k1m5FvWxmc8nU",
+          "name": "Postgres account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "SQL - Listar Categorias",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook1": {
+      "main": [
+        [
+          {
+            "node": "SQL - Listar Estados",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook2": {
+      "main": [
+        [
+          {
+            "node": "SQL - Listar Productos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "SQL - Listar Categorias": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "SQL - Listar Estados": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "SQL - Listar Productos": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook3": {
+      "main": [
+        [
+          {
+            "node": "SQL - Crear Producto",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "SQL - Crear Producto": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook4": {
+      "main": [
+        [
+          {
+            "node": "SQL - Modificar Producto",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "SQL - Modificar Producto": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook5": {
+      "main": [
+        [
+          {
+            "node": "SQL - Eliminar Producto",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "SQL - Eliminar Producto": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook5",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook6": {
+      "main": [
+        [
+          {
+            "node": "SQL - Crear Categoria",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "SQL - Crear Categoria": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook6",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook7": {
+      "main": [
+        [
+          {
+            "node": "SQL - Crear Estados",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "SQL - Crear Estados": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook7",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "0ea9948a-2d38-44c3-a575-5142536e476a",
+  "meta": {
+    "instanceId": "594772c2557cd833f5c2d19e8279d120261ba37dacb9f0539d8848f51e26451a"
+  },
+  "nodeGroups": [],
+  "id": "2HRnnnhy3ONGEXkR",
+  "tags": []
+}

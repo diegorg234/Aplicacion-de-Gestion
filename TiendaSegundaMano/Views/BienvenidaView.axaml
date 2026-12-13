@@ -1,0 +1,84 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:TiendaSegundaMano.ViewModels"
+             xmlns:suki="https://github.com/kikipoulet/SukiUI"
+             xmlns:icons="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d" d:DesignWidth="900" d:DesignHeight="600"
+             x:Class="TiendaSegundaMano.Views.BienvenidaView"
+             x:DataType="vm:BienvenidaViewModel">
+
+    <Design.DataContext>
+        <vm:BienvenidaViewModel />
+    </Design.DataContext>
+
+    <ScrollViewer>
+        <StackPanel Margin="32" Spacing="24">
+
+            <!-- Cabecera -->
+            <suki:GlassCard>
+                <StackPanel Spacing="12" Margin="16">
+                    <StackPanel Orientation="Horizontal" Spacing="12">
+                        <icons:MaterialIcon Kind="ShoppingOutline" Width="48" Height="48" Foreground="#13C1AC" />
+                        <StackPanel VerticalAlignment="Center" Spacing="4">
+                            <TextBlock Text="ReMarket" FontSize="32" FontWeight="Bold" />
+                            <TextBlock Text="Tu tienda de segunda mano de confianza"
+                                       FontSize="14" Opacity="0.7" />
+                        </StackPanel>
+                    </StackPanel>
+                    <TextBlock TextWrapping="Wrap" FontSize="15" Opacity="0.85"
+                               Text="Publica tus artículos usados, fija el precio que quieras y llega a compradores de toda la comunidad. Dar una segunda vida a tus cosas nunca había sido tan fácil." />
+                </StackPanel>
+            </suki:GlassCard>
+
+            <!-- Accesos directos -->
+            <TextBlock Text="¿Qué quieres hacer hoy?" FontSize="18" FontWeight="SemiBold" Margin="4,0,0,0" />
+
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="24" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <!-- Tarjeta Publicar -->
+                <suki:GlassCard Grid.Column="0">
+                    <StackPanel Spacing="16" Margin="20" HorizontalAlignment="Center">
+                        <icons:MaterialIcon Kind="PlusBox" Width="56" Height="56" Foreground="#13C1AC"
+                                            HorizontalAlignment="Center" />
+                        <TextBlock Text="Publicar producto" FontSize="20" FontWeight="Bold"
+                                   HorizontalAlignment="Center" />
+                        <TextBlock TextWrapping="Wrap" HorizontalAlignment="Center" Opacity="0.75"
+                                   Text="Sube un artículo de segunda mano, añade fotos, elige la categoría y el estado, y ponlo a la venta en segundos." />
+                        <Button Content="Ir a Altas"
+                                Command="{Binding IrAPublicarCommand}"
+                                HorizontalAlignment="Center"
+                                Classes="Accent"
+                                Padding="24,10" />
+                    </StackPanel>
+                </suki:GlassCard>
+
+                <!-- Tarjeta Explorar -->
+                <suki:GlassCard Grid.Column="2">
+                    <StackPanel Spacing="16" Margin="20" HorizontalAlignment="Center">
+                        <icons:MaterialIcon Kind="Magnify" Width="56" Height="56" Foreground="#13C1AC"
+                                            HorizontalAlignment="Center" />
+                        <TextBlock Text="Buscar productos" FontSize="20" FontWeight="Bold"
+                                   HorizontalAlignment="Center" />
+                        <TextBlock TextWrapping="Wrap" HorizontalAlignment="Center" Opacity="0.75"
+                                   Text="Explora todos los artículos disponibles, filtra por categoría o busca por texto y encuentra lo que necesitas al mejor precio." />
+                        <Button Content="Ir a Consultas"
+                                Command="{Binding IrAExplorarCommand}"
+                                HorizontalAlignment="Center"
+                                Classes="Accent"
+                                Padding="24,10" />
+                    </StackPanel>
+                </suki:GlassCard>
+
+            </Grid>
+
+        </StackPanel>
+    </ScrollViewer>
+
+</UserControl>

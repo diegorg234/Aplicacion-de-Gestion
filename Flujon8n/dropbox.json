@@ -1,0 +1,407 @@
+{
+  "name": "ReMarket DropBox",
+  "nodes": [
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "operation": "download",
+        "path": "={{ '/productos/' + $json.query.idproducto + '/' + $json.query.nombre }}"
+      },
+      "type": "n8n-nodes-base.dropbox",
+      "typeVersion": 1,
+      "position": [
+        96,
+        880
+      ],
+      "id": "4e71dfcf-2f46-43b9-bab1-f7ae1926e41c",
+      "name": "Download a file1",
+      "credentials": {
+        "dropboxOAuth2Api": {
+          "id": "2nN8oHanztxZm5mk",
+          "name": "DropboxClase"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "binary",
+        "responseDataSource": "set",
+        "options": {
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "={{ $binary.data.mimeType }}"
+              }
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        320,
+        880
+      ],
+      "id": "5fb387c2-5226-4f49-bf2a-a71381c55fa3",
+      "name": "Respond to Webhook2"
+    },
+    {
+      "parameters": {
+        "path": "imagenes",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -128,
+        880
+      ],
+      "id": "96a3f570-8631-4cd5-9c0e-11dfc352f865",
+      "name": "Webhook",
+      "webhookId": "6928de76-a725-443e-a271-faa98c2c99ea"
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "resource": "folder",
+        "path": "={{ '/productos/' + $json.query.idproducto }}"
+      },
+      "type": "n8n-nodes-base.dropbox",
+      "typeVersion": 1,
+      "position": [
+        96,
+        512
+      ],
+      "id": "e5bc5056-23d9-4d28-8c16-5917e7ba4228",
+      "name": "Create a folder",
+      "credentials": {
+        "dropboxOAuth2Api": {
+          "id": "2nN8oHanztxZm5mk",
+          "name": "DropboxClase"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineByPosition",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        320,
+        416
+      ],
+      "id": "4c5aa5e6-7a9c-4dc1-b106-8fe1ece27d6a",
+      "name": "Merge"
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "path": "={{ '/productos/' + $json.query.idproducto + \n'/' + $binary.imagen.fileName }}",
+        "binaryData": true,
+        "binaryPropertyName": "imagen"
+      },
+      "type": "n8n-nodes-base.dropbox",
+      "typeVersion": 1,
+      "position": [
+        544,
+        416
+      ],
+      "id": "fabd878c-8d87-48a0-b6eb-4e8bf3ed65cd",
+      "name": "Upload a file1",
+      "credentials": {
+        "dropboxOAuth2Api": {
+          "id": "2nN8oHanztxZm5mk",
+          "name": "DropboxClase"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "imagenes",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -128,
+        400
+      ],
+      "id": "27d0b3e8-c05e-43ef-8a80-c4efcaa52f1f",
+      "name": "Webhook1",
+      "webhookId": "4bc13aef-4983-442f-97e5-8cc9e0b3da70"
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "resource": "folder",
+        "operation": "list",
+        "path": "={{ '/productos/' + $json.query.idproducto }}",
+        "filters": {}
+      },
+      "type": "n8n-nodes-base.dropbox",
+      "typeVersion": 1,
+      "position": [
+        96,
+        688
+      ],
+      "id": "df203428-1c01-4868-a0ba-8cd93108d404",
+      "name": "List a folder1",
+      "credentials": {
+        "dropboxOAuth2Api": {
+          "id": "2nN8oHanztxZm5mk",
+          "name": "DropboxClase"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $input.all().filter(item => item.json.name).map(item => item.json.name) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        272,
+        688
+      ],
+      "id": "da0e4fff-bea0-41f0-89f7-3e1f412aa6c0",
+      "name": "Respond to Webhook4"
+    },
+    {
+      "parameters": {
+        "path": "lista",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -128,
+        688
+      ],
+      "id": "424d0ed6-6cdf-4b98-aaff-4bf86e20baa5",
+      "name": "Listar Imagenes",
+      "webhookId": "47ff0809-4227-40b3-92c5-52f844722d40"
+    },
+    {
+      "parameters": {
+        "httpMethod": "DELETE",
+        "path": "imagenes",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -128,
+        1072
+      ],
+      "id": "cf13950f-a7fd-430c-91e1-bb55fb6811c8",
+      "name": "Webhook2",
+      "webhookId": "c6cd1311-7a7f-4004-8834-d4bab104cf75"
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "operation": "delete",
+        "path": "={{ '/productos/' + $json.query.idproducto + '/' + $json.query.nombre }}"
+      },
+      "type": "n8n-nodes-base.dropbox",
+      "typeVersion": 1,
+      "position": [
+        96,
+        1072
+      ],
+      "id": "575dcd9a-f81e-4be6-9149-4f162a21e6ad",
+      "name": "Delete a file",
+      "credentials": {
+        "dropboxOAuth2Api": {
+          "id": "2nN8oHanztxZm5mk",
+          "name": "DropboxClase"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "httpMethod": "DELETE",
+        "path": "producto",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -128,
+        1264
+      ],
+      "id": "bb16058e-52dc-4eae-9692-e77556947ad2",
+      "name": "Webhook3",
+      "webhookId": "c6cd1311-7a7f-4004-8834-d4bab104cf75"
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "resource": "folder",
+        "operation": "delete",
+        "path": "={{ '/productos/' + $json.query.idproducto }}"
+      },
+      "type": "n8n-nodes-base.dropbox",
+      "typeVersion": 1,
+      "position": [
+        96,
+        1264
+      ],
+      "id": "91170594-da63-419b-9a54-10b90ac3e5fb",
+      "name": "Delete a folder",
+      "credentials": {
+        "dropboxOAuth2Api": {
+          "id": "2nN8oHanztxZm5mk",
+          "name": "DropboxClase"
+        }
+      },
+      "onError": "continueRegularOutput"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Download a file1": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Download a file1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create a folder": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "Upload a file1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook1": {
+      "main": [
+        [
+          {
+            "node": "Create a folder",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "List a folder1": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Listar Imagenes": {
+      "main": [
+        [
+          {
+            "node": "List a folder1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook2": {
+      "main": [
+        [
+          {
+            "node": "Delete a file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Delete a file": {
+      "main": [
+        []
+      ]
+    },
+    "Upload a file1": {
+      "main": [
+        []
+      ]
+    },
+    "Webhook3": {
+      "main": [
+        [
+          {
+            "node": "Delete a folder",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Delete a folder": {
+      "main": [
+        []
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "43cef579-2671-43b1-adcb-73da8eb84d0c",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "594772c2557cd833f5c2d19e8279d120261ba37dacb9f0539d8848f51e26451a"
+  },
+  "nodeGroups": [],
+  "id": "oo1gt5hXch8Q9eWY",
+  "tags": []
+}
